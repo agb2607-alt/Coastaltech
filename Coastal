@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coastal Marine Contractors Tech Hub</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #0a192f;
+            --secondary-color: #172a45;
+            --accent-color: #64ffda;
+            --text-color: #ccd6f6;
+            --text-secondary-color: #8892b0;
+        }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--primary-color); color: var(--text-color); overflow-x: hidden; }
+        nav { display: flex; justify-content: center; padding: 20px; background-color: rgba(10, 25, 47, 0.85); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; z-index: 1000; }
+        nav a { color: var(--text-color); text-decoration: none; margin: 0 15px; font-size: 1.1em; cursor: pointer; transition: color 0.3s; }
+        nav a:hover, nav a.active { color: var(--accent-color); }
+        .section { min-height: 100vh; width: 100vw; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 80px 20px 20px 20px; box-sizing: border-box; position: relative; text-align: center; }
+        .section.active { display: flex; }
+        .section h1 { font-size: 3em; color: var(--accent-color); text-shadow: 0 0 10px rgba(100, 255, 218, 0.5); }
+        .section h2 { font-size: 2em; color: var(--text-color); border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 30px;}
+        .section p { color: var(--text-secondary-color); font-size: 1.2em; max-width: 600px; }
+        #home-animation-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: -1; }
+
+        /* Resources Section */
+        .infographic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; width: 80%; max-width: 1200px; margin-bottom: 50px; }
+        .capability-card { background-color: var(--secondary-color); padding: 25px; border-radius: 10px; text-align: center; border: 1px solid var(--secondary-color); transition: all 0.3s; }
+        .capability-card:hover { transform: translateY(-10px); border-color: var(--accent-color); }
+        .capability-card .value { font-size: 3.5em; color: var(--accent-color); font-weight: bold; }
+        .capability-card .label { font-size: 1.1em; color: var(--text-color); margin-top: 10px; }
+        .links-container ul { list-style: none; padding: 0; text-align: center; }
+        .links-container li { margin-bottom: 15px; }
+        .links-container a { color: var(--text-secondary-color); font-size: 1.2em; text-decoration: none; transition: color 0.3s; }
+        .links-container a:hover { color: var(--accent-color); }
+
+        /* Conditions Widget */
+        #noaa-marine-alerts { width: 80%; max-width: 900px; }
+        #noaa-marine-alerts h3 { color: var(--text-color); margin-top: 0; border-bottom: 1px solid var(--secondary-color); padding-bottom: 10px; font-size: 1.5em; }
+        #noaa-alerts-container ul { list-style-type: none; padding: 0; }
+        #noaa-alerts-container li { background-color: var(--secondary-color); padding: 15px; border-radius: 5px; margin-bottom: 15px; text-align: left; }
+        #noaa-alerts-container strong { color: #ff4d4d; font-size: 1.1em; }
+        #noaa-alerts-container p { color: var(--text-secondary-color); line-height: 1.5; }
+        #noaa-alerts-container small { font-size: 0.85em; color: var(--text-secondary-color); }
+        #noaa-marine-alerts > p { text-align: center; font-size: 0.8em; color: var(--text-secondary-color); }
+        #noaa-marine-alerts a { color: var(--accent-color); }
+
+        /* Knot Guide Section */
+        .knot-guide-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 90%;
+            max-width: 1200px;
+            margin-top: 30px;
+        }
+        .knot-list {
+            flex: 1;
+            min-width: 250px;
+            max-width: 300px;
+            background-color: var(--secondary-color);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .knot-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .knot-list li {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.2);
+            color: var(--text-secondary-color);
+        }
+        .knot-list li:last-child {
+            border-bottom: none;
+        }
+        .knot-list li:hover, .knot-list li.active {
+            background-color: rgba(100, 255, 218, 0.1);
+            color: var(--accent-color);
+            border-radius: 5px;
+        }
+        .knot-display {
+            flex: 2;
+            min-width: 300px;
+            background-color: var(--secondary-color);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: left;
+        }
+        .knot-display h2 {
+            color: var(--accent-color);
+            font-size: 2em;
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .knot-display img {
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .knot-display p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: var(--text-color);
+            margin-top: 20px;
+        }
+        .knot-display ol {
+            color: var(--text-secondary-color);
+            padding-left: 20px;
+        }
+        .knot-display ol li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        /* Calculator Section */
+        .calculator-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            width: 80%;
+            max-width: 900px;
+            background-color: var(--secondary-color);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .calculator-form, .calculator-results {
+            flex: 1;
+            min-width: 280px;
+        }
+        .calculator-form h3, .calculator-results h3 {
+            color: var(--accent-color);
+            font-size: 1.5em;
+            margin-top: 0;
+            border-bottom: 1px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary-color);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--primary-color);
+            border: 1px solid var(--secondary-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        #calculate-btn {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 12px 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        #calculate-btn:hover {
+            background-color: #52d9b8;
+        }
+        .calculator-results p {
+            font-size: 1.2em;
+            margin: 15px 0;
+        }
+        .calculator-results span {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* Shipwreck Map Section */
+        .shipwreck-map-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 600px;
+            border: 3px solid #8892b0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            background-color: var(--secondary-color);
+        }
+        #shipwreck-map {
+            /* Container for the world map and shipwreck markers.  We use a
+               pre-coloured black-and-gold world map to avoid interfering
+               with the home animation overlay. */
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background-image: url('images/world_map_black_white.png');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .shipwreck-marker {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff4d4d" width="30px" height="30px"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>') no-repeat;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: transform 0.2s;
+            z-index: 1; /* Ensure markers appear above the map pseudo‑element */
+        }
+        .shipwreck-marker:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.7);
+        }
+        .modal-content {
+            background-color: #0a192f;
+            margin: 15% auto;
+            padding: 30px;
+            border: 1px solid var(--accent-color);
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-align: left;
+        }
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#resources" class="nav-link">Resources</a>
+        <a href="#conditions" class="nav-link">Conditions</a>
+        <a href="#knots" class="nav-link">Knot Guide</a>
+        <a href="#calculator" class="nav-link">Calculator</a>
+        <a href="#shipwrecks" class="nav-link">Shipwreck Map</a>
+    </nav>
+
+    <section id="home" class="section active">
+        <h1>Coastal Marine Contractors Tech</h1>
+        <p>An interactive hub of maritime resources and tools to empower your projects.</p>
+        <div id="home-animation-container"></div>
+    </section>
+
+    <section id="resources" class="section">
+        <h1>Resources & Capabilities</h1>
+        <h2>Our Fleet's Combined Strength</h2>
+        <div class="infographic-grid">
+            <div class="capability-card">
+                <div class="value">+8,000</div>
+                <div class="label">Combined Horsepower</div>
+            </div>
+            <div class="capability-card">
+                <div class="value">200+</div>
+                <div class="label">Piles Transported per Barge</div>
+            </div>
+            <div class="capability-card">
+                <div class="value">24/7</div>
+                <div class="label">Operational Availability</div>
+            </div>
+        </div>
+        <h2>Explore the Ocean</h2>
+        <div class="links-container">
+            <ul>
+                <li><a href="https://www.georgiaaquarium.org/webcam/ocean-voyager/" target="_blank" rel="noopener noreferrer">Georgia Aquarium - Ocean Voyager Cam</a></li>
+                <li><a href="https://www.montereybayaquarium.org/animals/live-cams/open-sea-cam" target="_blank" rel="noopener noreferrer">Monterey Bay Aquarium - Open Sea Cam</a></li>
+                <li><a href="https://explore.org/livecams/ocean-conservancy/virtual-marine-biology-camp" target="_blank" rel="noopener noreferrer">Explore.org - Live Ocean Cams</a></li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="conditions" class="section">
+        <h1>Live Marine Conditions</h1>
+        <div id="noaa-marine-alerts">
+            <h3>NOAA Marine Alerts: Gulf of Mexico</h3>
+            <div id="noaa-alerts-container">Loading alerts...</div>
+            <p>Powered by the <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS API</a>. Last updated: <span id="noaa-last-updated"></span></p>
+        </div>
+    </section>
+
+    <section id="knots" class="section">
+        <h1>Interactive Knot Guide</h1>
+        <div class="knot-guide-container">
+            <div class="knot-list">
+                <!-- Knot names will be loaded here -->
+            </div>
+            <div class="knot-display">
+                <h2 id="knot-name">Select a Knot</h2>
+                <img id="knot-image" src="" alt="Knot Animation" style="display:none; max-width: 100%; height: auto;">
+                <p id="knot-description"></p>
+                <div id="knot-instructions"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="calculator" class="section">
+        <h1>Logistics Calculator</h1>
+        <div class="calculator-container">
+            <div class="calculator-form">
+                <h3>Barge Loading Calculator</h3>
+                <div class="form-group">
+                    <label for="barge-length">Barge Length (ft)</label>
+                    <input type="number" id="barge-length" value="120">
+                </div>
+                <div class="form-group">
+                    <label for="barge-width">Barge Width (ft)</label>
+                    <input type="number" id="barge-width" value="30">
+                </div>
+                <div class="form-group">
+                    <label for="barge-capacity">Barge Capacity (tons)</label>
+                    <input type="number" id="barge-capacity" value="500">
+                </div>
+                <div class="form-group">
+                    <label for="item-diameter">Item Diameter (ft)</label>
+                    <input type="number" id="item-diameter" value="2">
+                </div>
+                <div class="form-group">
+                    <label for="item-weight">Item Weight (lbs)</label>
+                    <input type="number" id="item-weight" value="1000">
+                </div>
+                <button id="calculate-btn">Calculate</button>
+            </div>
+            <div class="calculator-results">
+                <h3>Results</h3>
+                <p>Max Items on Deck: <span id="max-items">--</span></p>
+                <p>Total Weight: <span id="total-weight">--</span></p>
+                <p>Status: <span id="load-status">--</span></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="shipwrecks" class="section">
+        <h1>Historic Shipwreck Map</h1>
+        <div class="shipwreck-map-container">
+            <div id="shipwreck-map">
+                <!-- Shipwreck markers will be added here by JS -->
+            </div>
+        </div>
+        <div id="shipwreck-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-button">&times;</span>
+                <h2 id="modal-shipwreck-name"></h2>
+                <p><strong>Sunk:</strong> <span id="modal-shipwreck-year"></span></p>
+                <p id="modal-shipwreck-story"></p>
+            </div>
+        </div>
+        <audio id="waves-audio" src="https://www.soundjay.com/nature/ocean-wave-1.mp3" loop></audio>
+        <audio id="creak-audio" src="https://www.soundjay.com/mechanical/creaking-1.mp3"></audio>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const links = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+            let conditionsInitialized = false;
+            let knotsInitialized = false;
+            let calculatorInitialized = false;
+            let shipwrecksInitialized = false;
+
+            function showSection(hash) {
+                const targetId = hash.substring(1);
+                sections.forEach(s => s.classList.toggle('active', s.id === targetId));
+                links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === hash));
+
+                if (targetId === 'conditions' && !conditionsInitialized) {
+                    initConditionsSection();
+                    conditionsInitialized = true;
+                }
+                if (targetId === 'knots' && !knotsInitialized) {
+                    initKnotGuide();
+                    knotsInitialized = true;
+                }
+                if (targetId === 'calculator' && !calculatorInitialized) {
+                    initCalculator();
+                    calculatorInitialized = true;
+                }
+                if (targetId === 'shipwrecks' && !shipwrecksInitialized) {
+                    initShipwreckMap();
+                    shipwrecksInitialized = true;
+                }
+
+                const wavesAudio = document.getElementById('waves-audio');
+                if (wavesAudio) {
+                    if (targetId === 'shipwrecks') {
+                        wavesAudio.play().catch(e => console.error("Audio play failed:", e));
+                    } else {
+                        wavesAudio.pause();
+                    }
+                }
+
+                // Hide the home animation when navigating away from the home section.
+                const homeAnim = document.getElementById('home-animation-container');
+                if (homeAnim) {
+                    if (targetId === 'home') {
+                        homeAnim.style.display = 'block';
+                    } else {
+                        homeAnim.style.display = 'none';
+                    }
+                }
+            }
+
+            links.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const hash = e.target.getAttribute('href');
+                    history.pushState(null, null, hash);
+                    showSection(hash);
+                });
+            });
+
+            function initHomeAnimation() {
+                const container = document.getElementById('home-animation-container');
+                if (!container) return;
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ alpha: true });
+                renderer.setSize(container.offsetWidth, container.offsetHeight);
+                container.appendChild(renderer.domElement);
+                const planeGeometry = new THREE.PlaneGeometry(50, 50, 60, 60);
+                const planeMaterial = new THREE.MeshBasicMaterial({ color: 0x64ffda, wireframe: true });
+                const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+                scene.add(plane);
+                plane.rotation.x = -Math.PI / 3;
+                camera.position.set(0, 10, 20);
+                camera.lookAt(plane.position);
+                let count = 0;
+                const { array } = plane.geometry.attributes.position;
+                function animate() {
+                    requestAnimationFrame(animate);
+                    count += 0.03;
+                    for (let i = 0; i < array.length; i += 3) {
+                        array[i + 2] = Math.sin(array[i] * 0.2 + count) + Math.cos(array[i + 1] * 0.2 + count);
+                    }
+                    plane.geometry.attributes.position.needsUpdate = true;
+                    renderer.render(scene, camera);
+                }
+                animate();
+                window.addEventListener('resize', () => {
+                    renderer.setSize(container.offsetWidth, container.offsetHeight);
+                    camera.aspect = container.offsetWidth / container.offsetHeight;
+                    camera.updateProjectionMatrix();
+                });
+            }
+
+            function initConditionsSection() {
+                const alertContainer = document.getElementById('noaa-alerts-container');
+                const lastUpdatedSpan = document.getElementById('noaa-last-updated');
+                const gulfMarineZones = ['GMZ001','GMZ040','GMZ041','GMZ045','GMZ046','GMZ047','GMZ048','GMZ049','GMZ050'];
+                const apiBaseUrl = 'https://api.weather.gov/alerts/active?zone=';
+
+                async function getMarineAlerts() {
+                    alertContainer.innerHTML = 'Loading alerts...';
+                    const fetchPromises = gulfMarineZones.map(zone =>
+                    fetch(apiBaseUrl + zone, {
+                        headers: {
+                        'Accept': 'application/geo+json',
+                        'User-Agent': '(coastalmc.com, info@coastalmc.com)'
+                        }
+                    }).then(response => response.ok ? response.json() : Promise.resolve({ features: [] }))
+                    );
+
+                    try {
+                    const results = await Promise.all(fetchPromises);
+                    let allAlerts = [];
+                    results.forEach(result => {
+                        if (result && result.features) {
+                        allAlerts = allAlerts.concat(result.features);
+                        }
+                    });
+
+                    const uniqueAlerts = Array.from(new Map(allAlerts.map(alert => [alert.properties.id, alert])).values());
+                    displayAlerts(uniqueAlerts);
+                    } catch (error) {
+                    console.error('Error fetching marine alerts:', error);
+                    alertContainer.innerHTML = '<p>Could not retrieve marine alerts at this time.</p>';
+                    }
+                    finally {
+                        lastUpdatedSpan.textContent = new Date().toLocaleString();
+                    }
+                }
+
+                function displayAlerts(alerts) {
+                    if (alerts.length === 0) {
+                    alertContainer.innerHTML = '<p>No active marine alerts for the Gulf of Mexico at this time.</p>';
+                    return;
+                    }
+
+                    let html = '<ul>';
+                    alerts.forEach(alert => {
+                    const props = alert.properties;
+                    html += `
+                        <li>
+                        <strong>${props.headline}</strong><br>
+                        <p>${props.description.split('\n\n')[0]}</p>
+                        <small>Effective: ${new Date(props.effective).toLocaleString()}</small><br>
+                        <small>Expires: ${new Date(props.expires).toLocaleString()}</small>
+                        </li>
+                    `;
+                    });
+                    html += '</ul>';
+                    alertContainer.innerHTML = html;
+                }
+
+                getMarineAlerts();
+                setInterval(getMarineAlerts, 300000);
+            }
+
+            // Knot Guide Data
+            const knotsData = [
+                {
+                    name: "Bowline",
+                    complexity: "Easy",
+                    use: "Creates a secure loop at the end of a rope that will not slip or bind. Essential for mooring, towing, and rescue.",
+                    /* Use a local animated GIF for the bowline knot. This GIF shows the tying process and is
+                       included locally to avoid broken external links. */
+                    image: "images/anim_bowline.gif",
+                    description: "The bowline is an ancient and simple knot, used to form a fixed loop at the end of a rope. It has the advantages of being easy to tie and untie after being subjected to a load, making it indispensable in maritime operations.",
+                    instructions: [
+                        "Form a small loop (the 'rabbit hole') near the end of the rope, ensuring the working end is on top.",
+                        "Pass the working end up through the rabbit hole.",
+                        "Bring the working end around the standing part (the long end of the rope).",
+                        "Pass the working end back down through the rabbit hole.",
+                        "Tighten the knot by pulling the standing part and the loop, while holding the working end."
+                    ]
+                },
+                {
+                    name: "Clove Hitch",
+                    complexity: "Easy",
+                    use: "Used to temporarily secure a rope to a spar, post, or piling. Common for fenders and light mooring.",
+                    /* Use a local animated GIF for the clove hitch. A simple two-frame animation is
+                       included to give a sense of motion while keeping the file size small. */
+                    image: "images/clove_knot_anim.gif",
+                    description: "The clove hitch is a simple knot consisting of two half-hitches. It is most effective when used to temporarily secure a rope to a spar or post under tension, but can slip if not under constant load.",
+                    instructions: [
+                        "Make a turn around the spar with the working end.",
+                        "Cross the working end over the standing part and make a second turn around the spar.",
+                        "Tuck the working end under the second turn.",
+                        "Pull tight to secure."
+                    ]
+                },
+                {
+                    name: "Figure Eight Knot",
+                    complexity: "Very Easy",
+                    use: "A stopper knot to prevent a rope from running out of a block or fairlead. Easily untied.",
+                    /* Use a local animated GIF for the figure eight knot to provide a simple
+                       animation effect. */
+                    image: "images/figure8_knot_anim.gif",
+                    description: "The figure-eight knot is a type of stopper knot. It is simple to tie and untie, and is stronger and less prone to jamming than an overhand knot, making it ideal for temporary stops.",
+                    instructions: [
+                        "Make a loop with the rope.",
+                        "Bring the working end over the standing part.",
+                        "Pass the working end under and then through the loop.",
+                        "Pull tight to form the figure eight."
+                    ]
+                },
+                {
+                    name: "Reef Knot (Square Knot)",
+                    complexity: "Easy",
+                    use: "Used for tying two ends of a rope together, especially for non-critical applications or bundling. Not suitable for critical loads.",
+                    /* Use a local animated GIF for the reef (square) knot. */
+                    image: "images/reef_knot_anim.gif",
+                    description: "The reef knot (or square knot) is an ancient and simple binding knot used to secure a rope or line around an object. It is often misused for joining two ropes, which can be dangerous under load.",
+                    instructions: [
+                        "Hold one rope end in each hand.",
+                        "Pass the right end over and under the left end.",
+                        "Pass the left end over and under the right end.",
+                        "Pull both ends to tighten."
+                    ]
+                },
+                {
+                    name: "Anchor Bend (Anchor Hitch)",
+                    complexity: "Medium",
+                    use: "A highly secure knot for attaching a rope to an anchor or a ring. Very reliable.",
+                    /* Use a local animated GIF for the anchor bend (anchor hitch).
+                       This simple animation alternates brightness to add interest. */
+                    image: "images/anchor_bend_anim.gif",
+                    description: "The anchor bend, also known as the anchor hitch, is a knot used for attaching a rope to a ring or similar object. It is a very secure and reliable knot, especially when under constant load, making it perfect for anchoring.",
+                    instructions: [
+                        "Pass the working end around the anchor shackle or ring twice.",
+                        "Bring the working end up and under both turns.",
+                        "Pass the working end through the loop created by the second turn.",
+                        "Make a half hitch around the standing part.",
+                        "Tighten all parts securely."
+                    ]
+                },
+                {
+                    name: "Cleat Hitch",
+                    complexity: "Easy",
+                    use: "Used to secure a rope to a cleat on a boat or dock. Allows for quick release.",
+                    /* Use a local animated GIF for the cleat hitch. */
+                    image: "images/cleat_hitch_anim.gif",
+                    description: "The cleat hitch is a quick and effective way to secure a line to a cleat. It is designed to hold securely under load but also to be easily released, which is crucial in docking situations.",
+                    instructions: [
+                        "Take a full turn around the base of the cleat.",
+                        "Cross over the top of the cleat, making a figure-eight.",
+                        "Make a second figure-eight.",
+                        "Finish with a half hitch, tucking the working end under the last turn to lock it."
+                    ]
+                },
+                {
+                    name: "Sheet Bend",
+                    complexity: "Medium",
+                    use: "Used to join two ropes of different diameters or materials. Secure and reliable.",
+                    /* Use a local animated GIF for the sheet bend. */
+                    image: "images/sheet_bend_anim.gif",
+                    description: "The sheet bend is an excellent knot for joining two ropes, especially if they are of different diameters or materials. It is secure and less prone to slipping than a reef knot when joining lines.",
+                    instructions: [
+                        "Form a bight (loop) in the larger rope.",
+                        "Pass the working end of the smaller rope up through the bight.",
+                        "Bring the smaller rope around the back of the bight.",
+                        "Tuck the working end of the smaller rope under its own standing part and through the bight.",
+                        "Pull both standing parts to tighten."
+                    ]
+                },
+                {
+                    name: "Round Turn and Two Half Hitches",
+                    complexity: "Medium",
+                    use: "Used to secure a rope to a post, ring, or spar, especially when a strong, temporary attachment is needed.",
+                    /* Use a local animated GIF for the round turn and two half hitches.
+                       This two-frame animation gently highlights the knot. */
+                    image: "images/round_turn_anim.gif",
+                    description: "This knot is highly reliable for securing a rope to a post, ring, or spar. The round turn takes the initial strain, and the two half hitches secure the working end, preventing slippage.",
+                    instructions: [
+                        "Take two turns around the object (post, ring).",
+                        "Pass the working end around the standing part.",
+                        "Bring the working end through the loop just formed (first half hitch).",
+                        "Repeat the previous two steps to form a second half hitch.",
+                        "Pull tight to secure."
+                    ]
+                }
+            ];
+
+            function initKnotGuide() {
+                const knotListContainer = document.querySelector('.knot-list');
+                const knotNameDisplay = document.getElementById('knot-name');
+                const knotImageDisplay = document.getElementById('knot-image');
+                const knotDescriptionDisplay = document.getElementById('knot-description');
+                const knotInstructionsDisplay = document.getElementById('knot-instructions');
+
+                const ul = document.createElement('ul');
+                knotsData.forEach(knot => {
+                    const li = document.createElement('li');
+                    li.textContent = knot.name;
+                    li.addEventListener('click', () => {
+                        displayKnot(knot);
+                        // Remove active class from all and add to clicked
+                        ul.querySelectorAll('li').forEach(item => item.classList.remove('active'));
+                        li.classList.add('active');
+                    });
+                    ul.appendChild(li);
+                });
+                knotListContainer.appendChild(ul);
+
+                function displayKnot(knot) {
+                    knotNameDisplay.textContent = knot.name;
+                    knotImageDisplay.src = knot.image;
+                    knotImageDisplay.style.display = 'block'; // Show image
+                    knotDescriptionDisplay.innerHTML = `<strong>Complexity:</strong> ${knot.complexity}<br><strong>Use:</strong> ${knot.use}<br><br>${knot.description}`;
+
+                    const instructionsOl = document.createElement('ol');
+                    knot.instructions.forEach(instruction => {
+                        const li = document.createElement('li');
+                        li.textContent = instruction;
+                        instructionsOl.appendChild(li);
+                    });
+                    knotInstructionsDisplay.innerHTML = ''; // Clear previous instructions
+                    knotInstructionsDisplay.appendChild(instructionsOl);
+                }
+
+                // Display the first knot by default
+                if (knotsData.length > 0) {
+                    displayKnot(knotsData[0]);
+                    ul.querySelector('li').classList.add('active');
+                }
+            }
+
+            function initCalculator() {
+                const calculateBtn = document.getElementById('calculate-btn');
+                calculateBtn.addEventListener('click', () => {
+                    const bargeLength = parseFloat(document.getElementById('barge-length').value);
+                    const bargeWidth = parseFloat(document.getElementById('barge-width').value);
+                    const bargeCapacity = parseFloat(document.getElementById('barge-capacity').value) * 2000; // convert to lbs
+                    const itemDiameter = parseFloat(document.getElementById('item-diameter').value);
+                    const itemWeight = parseFloat(document.getElementById('item-weight').value);
+
+                    if ([bargeLength, bargeWidth, bargeCapacity, itemDiameter, itemWeight].some(isNaN)) {
+                        alert("Please fill in all fields with valid numbers.");
+                        return;
+                    }
+
+                    const itemsByLength = Math.floor(bargeLength / itemDiameter);
+                    const itemsByWidth = Math.floor(bargeWidth / itemDiameter);
+                    const maxItemsOnDeck = itemsByLength * itemsByWidth;
+
+                    const totalWeight = maxItemsOnDeck * itemWeight;
+
+                    document.getElementById('max-items').textContent = maxItemsOnDeck;
+                    document.getElementById('total-weight').textContent = `${(totalWeight / 2000).toFixed(2)} tons`;
+
+                    const statusSpan = document.getElementById('load-status');
+                    if (totalWeight <= bargeCapacity) {
+                        statusSpan.textContent = "Within Capacity";
+                        statusSpan.style.color = '#64ffda';
+                    } else {
+                        statusSpan.textContent = "Over Capacity!";
+                        statusSpan.style.color = '#ff4d4d';
+                    }
+                });
+            }
+
+            function initShipwreckMap() {
+                const shipwreckData = [
+                    {
+                        name: "RMS Titanic",
+                        year: 1912,
+                        lat: 41.726931,
+                        lon: -49.948253,
+                        story: "The infamous 'unsinkable' ship that struck an iceberg on its maiden voyage. Its rediscovery in 1985 fueled countless stories and explorations."
+                    },
+                    {
+                        name: "Bismarck",
+                        year: 1941,
+                        lat: 48.166667,
+                        lon: -16.216667,
+                        story: "A formidable German battleship sunk in the North Atlantic after a relentless hunt by the British Royal Navy. A symbol of a naval arms race."
+                    },
+                    {
+                        name: "USS Arizona",
+                        year: 1941,
+                        lat: 21.3649,
+                        lon: -157.9497,
+                        story: "A battleship sunk during the attack on Pearl Harbor, now a solemn memorial to the 1,177 crewmen who lost their lives."
+                    },
+                    {
+                        name: "Santa Maria",
+                        year: 1492,
+                        lat: 19.75,
+                        lon: -72.25,
+                        story: "The flagship of Christopher Columbus on his first voyage to the Americas. It ran aground on Christmas Day and was salvaged for its wood."
+                    },
+                    {
+                        name: "Vasa",
+                        year: 1628,
+                        lat: 59.3280,
+                        lon: 18.0910,
+                        story: "A Swedish warship that sank on its maiden voyage in Stockholm harbor. It was salvaged in the 1960s and is now a museum ship."
+                    },
+                    {
+                        name: "Mary Rose",
+                        year: 1545,
+                        lat: 50.795,
+                        lon: -1.105,
+                        story: "A carrack-type warship of the English Tudor navy of King Henry VIII. After a long and successful career, she foundered during an engagement with the French fleet."
+                    },
+                    {
+                        name: "SS Edmund Fitzgerald",
+                        year: 1975,
+                        lat: 46.9986,
+                        lon: -85.1097,
+                        story: "An American Great Lakes freighter that sank in a Lake Superior storm with the loss of the entire crew of 29. The incident is the subject of a famous ballad."
+                    },
+                    {
+                        name: "RMS Lusitania",
+                        year: 1915,
+                        lat: 51.416667,
+                        lon: -8.55,
+                        story: "A British ocean liner that was sunk on 7 May 1915 by a German U-boat 11 miles (18 km) off the southern coast of Ireland, killing 1,198 passengers and crew."
+                    },
+                    {
+                        name: "Andrea Doria",
+                        year: 1956,
+                        lat: 40.491,
+                        lon: -69.844,
+                        story: "An Italian ocean liner that collided with the Stockholm off the coast of Nantucket. The rescue effort was one of the most successful in maritime history."
+                    }
+                ];
+
+                function latLonToPercent(lat, lon) {
+                    const left = (lon + 180) / 360 * 100;
+                    const top = (90 - lat) / 180 * 100;
+                    return { top: `${top}%`, left: `${left}%` };
+                }
+
+                const map = document.getElementById('shipwreck-map');
+                const modal = document.getElementById('shipwreck-modal');
+                const closeButton = document.querySelector('.close-button');
+                const creakAudio = document.getElementById('creak-audio');
+
+                shipwreckData.forEach(wreck => {
+                    const coords = latLonToPercent(wreck.lat, wreck.lon);
+                    const marker = document.createElement('div');
+                    marker.className = 'shipwreck-marker';
+                    marker.style.top = coords.top;
+                    marker.style.left = coords.left;
+                    marker.title = wreck.name;
+                    map.appendChild(marker);
+
+                    marker.addEventListener('click', () => {
+                        document.getElementById('modal-shipwreck-name').textContent = wreck.name;
+                        document.getElementById('modal-shipwreck-year').textContent = wreck.year;
+                        document.getElementById('modal-shipwreck-story').textContent = wreck.story;
+                        modal.style.display = 'block';
+                        creakAudio.play();
+                    });
+                });
+
+                closeButton.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+
+                window.addEventListener('click', (event) => {
+                    if (event.target == modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+
+            // --- INITIALIZE MODULES ---
+            showSection(window.location.hash || '#home');
+            initHomeAnimation();
+        });
+    </script>
+
+</body>
+</html>
